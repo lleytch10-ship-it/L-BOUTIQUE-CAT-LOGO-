@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Catálogo de Canecas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        /* Navegação */
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        /* Conteúdo das abas */
+        .tab-content {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards de produtos */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .product-phrase {
+            font-size: 14px;
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .product-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #5a67d8;
+        }
+
+        /* Carrinho */
+        .cart {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .cart-total {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 15px 0;
+            text-align: right;
+        }
+
+        /* Formulários */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+        }
+
+        .btn-danger {
+            background: #f56565;
+        }
+
+        /* Admin list */
+        .admin-product {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                margin: 0;
+            }
+            
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>☕ Canecas Personalizadas</h1>
+            <p>O presente perfeito para quem você ama!</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('catalog')">📦 Catálogo</button>
+            <button class="tab-btn" onclick="switchTab('admin')">⚙️ Admin</button>
+        </div>
+
+        <!-- Catálogo -->
+        <div id="catalog" class="tab-content active">
+            <div id="catalog-grid" class="product-grid"></div>
+            <div class="cart">
+                <h3>🛒 Carrinho de Compras</h3>
+                <div id="cart-items"></div>
+                <div class="cart-total">
+                    Total: R$ <span id="cart-total">0.00</span>
+                </div>
+                <button class="btn-primary" onclick="checkout()">Finalizar Compra</button>
+            </div>
+        </div>
+
+        <!-- Administrador -->
+        <div id="admin" class="tab-content">
+            <h3>✏️ Adicionar Nova Caneca</h3>
+            <div class="form-group">
+                <label>URL da Imagem (ou upload local)</label>
+                <input type="text" id="img-url" placeholder="https://exemplo.com/caneca.jpg">
+                <small style="color: #666;">Use URLs de imagens online ou suba localmente</small>
+            </div>
+            <div class="form-group">
+                <label>Frase/Texto</label>
+                <textarea id="phrase" placeholder="Ex: Melhor mãe do mundo!"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Preço (R$)</label>
+                <input type="number" id="price" step="0.01" placeholder="49.90">
+            </div>
+            <button class="btn-primary" onclick="addProduct()">➕ Adicionar Caneca</button>
+            
+            <h3 style="margin-top: 30px;">📋 Canecas Cadastradas</h3>
+            <div id="admin-list"></div>
+        </div>
+    </div>
+
+    <script>
+        // Dados iniciais
+        let products = [
+            {
+                id: 1,
+                image: "https://via.placeholder.com/300x200/667eea/white?text=Caneca+Amor",
+                phrase: "Amor em cada gole",
+                price: 39.90
+            },
+            {
+                id: 2,
+                image: "https://via.placeholder.com/300x200/764ba2/white?text=Caneca+Amizade",
+                phrase: "Amizade verdadeira",
+                price: 44.90
+            },
+            {
+                id: 3,
+                image: "https://via.placeholder.com/300x200/48bb78/white?text=Caneca+Felicidade",
+                phrase: "Viva cada momento",
+                price: 49.90
+            }
+        ];
+        
+        let cart = [];
+        let nextId = 4;
+
+        // Carregar dados do localStorage
+        function loadData() {
+            const savedProducts = localStorage.getItem('canecas_products');
+            const savedCart = localStorage.getItem('canecas_cart');
+            
+            if (savedProducts) {
+                products = JSON.parse(savedProducts);
+                nextId = Math.max(...products.map(p => p.id), 0) + 1;
+            }
+            
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+            }
+            
+            renderCatalog();
+            renderAdmin();
+            renderCart();
+        }
+
+        // Salvar dados
+        function saveData() {
+            localStorage.setItem('canecas_products', JSON.stringify(products));
+            localStorage.setItem('canecas_cart', JSON.stringify(cart));
+        }
+
+        // Adicionar produto
+        function addProduct() {
+            const image = document.getElementById('img-url').value;
+            const phrase = document.getElementById('phrase').value;
+            const price = parseFloat(document.getElementById('price').value);
+            
+            if (!image || !phrase || isNaN(price)) {
+                alert('Por favor, preencha todos os campos corretamente!');
+                return;
+            }
+            
+            const newProduct = {
+                id: nextId++,
+                image: image,
+                phrase: phrase,
+                price: price
+            };
+            
+            products.push(newProduct);
+            saveData();
+            
+            // Limpar formulário
+            document.getElementById('img-url').value = '';
+            document.getElementById('phrase').value = '';
+            document.getElementById('price').value = '';
+            
+            renderCatalog();
+            renderAdmin();
+            alert('✅ Caneca adicionada com sucesso!');
+        }
+        
+        // Remover produto
+        function deleteProduct(id) {
+            if (confirm('Tem certeza que deseja remover esta caneca?')) {
+                products = products.filter(p => p.id !== id);
+                saveData();
+                renderCatalog();
+                renderAdmin();
+                renderCart();
+            }
+        }
+        
+        // Adicionar ao carrinho
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                const cartItem = cart.find(item => item.id === productId);
+                if (cartItem) {
+                    cartItem.quantity++;
+                } else {
+                    cart.push({
+                        id: product.id,
+                        name: product.phrase,
+                        price: product.price,
+                        quantity: 1,
+                        image: product.image
+                    });
+                }
+                saveData();
+                renderCart();
+                alert(`🛒 ${product.phrase} adicionada ao carrinho!`);
+            }
+        }
+        
+        // Remover do carrinho
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveData();
+            renderCart();
+        }
+        
+        // Atualizar quantidade
+        function updateQuantity(productId, delta) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    saveData();
+                    renderCart();
+                }
+            }
+        }
+        
+        // Calcular total
+        function calculateTotal() {
+            return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        }
+        
+        // Renderizar catálogo
+        function renderCatalog() {
+            const grid = document.getElementById('catalog-grid');
+            if (!grid) return;
+            
+            grid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <img src="${product.image}" alt="Caneca" class="product-image" onerror="this.src='https://via.placeholder.com/300x200/ccc/white?text=Imagem+Indisponível'">
+                    <div class="product-info">
+                        <p class="product-phrase">💬 "${product.phrase}"</p>
+                        <p class="product-price">R$ ${product.price.toFixed(2)}</p>
+                        <button class="btn-add" onclick="addToCart(${product.id})">Adicionar ao Carrinho</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Renderizar admin
+        function renderAdmin() {
+            const adminList = document.getElementById('admin-list');
+            if (!adminList) return;
+            
+            adminList.innerHTML = products.map(product => `
+                <div class="admin-product">
+                    <img src="${product.image}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+                    <div style="flex: 1;">
+                        <p><strong>Frase:</strong> "${product.phrase}"</p>
+                        <p><strong>Preço:</strong> R$ ${product.price.toFixed(2)}</p>
+                    </div>
+                    <button class="btn-danger" onclick="deleteProduct(${product.id})" style="padding: 8px 15px;">🗑️ Remover</button>
+                </div>
+            `).join('');
+        }
+        
+        // Renderizar carrinho
+        function renderCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            
+            if (!cartItems) return;
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; color: #999;">Carrinho vazio</p>';
+                cartTotal.innerText = '0.00';
+                return;
+            }
+            
+            cartItems.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        R$ ${item.price.toFixed(2)}
+                    </div>
+                    <div>
+                        <button onclick="updateQuantity(${item.id}, -1)" style="padding: 5px 10px;">-</button>
+                        <span style="margin: 0 10px;">${item.quantity}</span>
+                        <button onclick="updateQuantity(${item.id}, 1)" style="padding: 5px 10px;">+</button>
+                        <button onclick="removeFromCart(${item.id})" style="padding: 5px 10px; background: #f56565; color: white; border: none; border-radius: 5px;">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            cartTotal.innerText = calculateTotal().toFixed(2);
+        }
+        
+        // Finalizar compra
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Seu carrinho está vazio! Adicione alguns produtos.');
+                return;
+            }
+            
+            const total = calculateTotal();
+            
+            // Criar mensagem para WhatsApp
+            let message = "🛍️ *PEDIDO DE CANECAS* 🛍️\n\n";
+            message += "*ITENS DO PEDIDO:*\n";
+            
+            cart.forEach(item => {
+                message += `• ${item.name} - ${item.quantity}x - R$ ${(item.price * item.quantity).toFixed(2)}\n`;
+            });
+            
+            message += `\n💰 *TOTAL: R$ ${total.toFixed(2)}*\n\n`;
+            message += "🎁 *Formas de pagamento:*\n";
+            message += "• Pix\n";
+            message += "• Cartão de crédito\n";
+            message += "• Boleto\n\n";
+            message += "📱 *Dados para entrega:*\n";
+            message += "Nome completo:\n";
+            message += "Endereço completo:\n";
+            message += "Telefone:\n\n";
+            message += "_*Aguardando confirmação de pagamento para produção!_*\n";
+            message += "⭐ Agradecemos pela preferência!";
+            
+            // Codificar para URL
+            const encodedMessage = encodeURIComponent(message);
+            const phoneNumber = "82993621985"; // Número para teste - troque pelo seu número
+            const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+            
+            // Abrir WhatsApp
+            window.open(whatsappUrl, '_blank');
+            
+            // Opcional: limpar carrinho após envio
+            if (confirm('Pedido enviado! Deseja limpar o carrinho?')) {
+                cart = [];
+                saveData();
+                renderCart();
+            }
+        }
+        
+        // Trocar abas
+        function switchTab(tab) {
+            // Esconder todos os conteúdos
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remover active de todos os botões
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar aba selecionada
+            document.getElementById(tab).classList.add('active');
+            
+            // Ativar botão correspondente
+            event.target.classList.add('active');
+            
+            // Atualizar renderizações
+            if (tab === 'admin') {
+                renderAdmin();
+            } else {
+                renderCatalog();
+            }
+        }
+        
+        // Inicializar
+        loadData();
+        
+        // Salvar dados periodicamente
+        setInterval(saveData, 5000);
+    </script>
+</body>
+</htmlconst phoneNumber = "82993621985"; // Coloque seu número com DDD
